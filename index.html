@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101b35" />
+  <meta name="description" content="FAIA: The Legend of Lost Treasure - petualangan 3D mencari harta karun." />
+  <title>FAIA: The Legend of Lost Treasure</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <main id="game-shell">
+    <div id="game-canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <section id="title-screen" class="screen">
+      <div class="title-card">
+        <div class="sparkle">✦ ✧ ✦</div>
+        <p class="eyebrow">SEBUAH PETUALANGAN 3D</p>
+        <h1>FAIA</h1>
+        <h2>THE LEGEND OF<br>LOST TREASURE</h2>
+        <p class="intro">Jelajahi dunia ajaib, kumpulkan kristal, dan temukan harta karun legendaris!</p>
+        <button id="start-button" class="primary-button">MULAI PETUALANGAN</button>
+        <p class="tiny-note">Disarankan dimainkan dalam posisi landscape</p>
+      </div>
+    </section>
+
+    <section id="level-screen" class="screen hidden">
+      <div class="panel level-panel">
+        <button class="close-button" id="level-back">✕</button>
+        <p class="eyebrow">PETA PETUALANGAN</p>
+        <h2>Pilih Level</h2>
+        <p class="muted">Selesaikan misi untuk membuka dunia berikutnya.</p>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <section id="inventory-screen" class="screen hidden">
+      <div class="panel inventory-panel">
+        <button class="close-button" id="inventory-back">✕</button>
+        <p class="eyebrow">PERLENGKAPAN FAIA</p>
+        <h2>Inventory & Upgrade</h2>
+        <div class="inventory-stats" id="inventory-stats"></div>
+        <div class="inventory-items" id="inventory-items"></div>
+        <button id="upgrade-button" class="primary-button">TINGKATKAN PERLENGKAPAN · 30 KOIN</button>
+      </div>
+    </section>
+
+    <section id="settings-screen" class="screen hidden">
+      <div class="panel settings-panel">
+        <button class="close-button" id="settings-back">✕</button>
+        <p class="eyebrow">PENGATURAN</p>
+        <h2>Atur Petualangan</h2>
+        <label>Musik <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.25"></label>
+        <label>Efek suara <input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.65"></label>
+        <label class="toggle-line">Getaran smartphone <input id="vibration-toggle" type="checkbox" checked></label>
+        <label>Kualitas grafis
+          <select id="quality-select"><option value="high">Tinggi</option><option value="medium" selected>Sedang</option><option value="low">Hemat baterai</option></select>
+        </label>
+      </div>
+    </section>
+
+    <section id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-card">
+          <div class="level-label" id="hud-world">DUNIA 1 · HUTAN MISTERIUS</div>
+          <strong id="hud-level">LEVEL 1</strong>
+          <div class="progress-track"><div id="level-progress"></div></div>
+        </div>
+        <div class="hud-card resources">
+          <span>❤️ <b id="health-value">100</b></span>
+          <span>⚡ <b id="energy-value">100</b></span>
+          <span>🪙 <b id="coin-value">0</b></span>
+          <span>💎 <b id="gem-value">0</b></span>
+        </div>
+        <button id="pause-button" class="round-button" aria-label="Jeda">Ⅱ</button>
+      </div>
+
+      <div class="mission-card">
+        <span class="mission-icon">🧭</span>
+        <div><small>MISI SAAT INI</small><strong id="mission-text">Temukan peti harta karun!</strong></div>
+      </div>
+
+      <div class="control-area">
+        <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+        <div class="action-buttons">
+          <button id="jump-button" class="action-button jump">↟<small>LOMPAT</small></button>
+          <button id="attack-button" class="action-button attack">⚔<small>SERANG</small></button>
+          <button id="magic-button" class="action-button magic">✦<small>SIHIR</small></button>
+          <button id="interact-button" class="action-button interact">✋<small>AMBIL</small></button>
+        </div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </section>
+
+    <section id="pause-screen" class="screen hidden">
+      <div class="panel pause-panel">
+        <p class="eyebrow">TARIK NAPAS DULU</p>
+        <h2>Petualangan Dijeda</h2>
+        <button id="resume-button" class="primary-button">LANJUTKAN</button>
+        <button id="pause-levels" class="secondary-button">PILIH LEVEL</button>
+        <button id="pause-home" class="secondary-button">MENU UTAMA</button>
+      </div>
+    </section>
+
+    <section id="result-screen" class="screen hidden">
+      <div class="panel result-panel">
+        <div class="trophy">🏆</div>
+        <p class="eyebrow">PETUALANG HEBAT!</p>
+        <h2 id="result-title">MISI BERHASIL!</h2>
+        <p id="result-message">Kamu menemukan harta karun!</p>
+        <div class="reward-row"><span>🪙 +<b id="reward-coins">50</b></span><span>⭐ +<b id="reward-xp">100</b> XP</span></div>
+        <button id="next-level-button" class="primary-button">LANJUT KE LEVEL BERIKUTNYA</button>
+        <button id="result-map-button" class="secondary-button">KEMBALI KE PETA</button>
+      </div>
+    </section>
+
+    <section id="orientation-hint" class="orientation-hint">
+      <span>↻</span><strong>Putar perangkat ke posisi landscape</strong>
+      <small>Supaya FAIA punya ruang lebih luas untuk berpetualang.</small>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
